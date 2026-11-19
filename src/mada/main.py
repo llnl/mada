@@ -226,6 +226,13 @@ def _run_a2a_from_args(args: list[str]):
     a2a_cmd.main(args=args, standalone_mode=False)
 
 
+def _run_agui_from_args(args: list[str]):
+    """Run the experimental AG-UI interface for MADA."""
+    from mada.interfaces.agui.main import main as agui_main
+
+    agui_main.main(args=args, standalone_mode=False)
+
+
 @click.command(
     context_settings={
         "help_option_names": ["-h", "--help"],
@@ -236,14 +243,16 @@ def _run_a2a_from_args(args: list[str]):
 @click.version_option(__version__, "-v", "--version")
 @click.argument(
     "mode",
-    type=click.Choice(["gradio", "cli", "openai-api", "a2a"], case_sensitive=False),
+    type=click.Choice(
+        ["gradio", "cli", "openai-api", "a2a", "agui"], case_sensitive=False
+    ),
 )
 @click.pass_context
 def main(ctx: click.Context, mode: str) -> None:
     """
     Run MADA.
 
-    MODE is one of 'gradio', 'cli', 'openai-api', or 'a2a' and will determine the interface.
+    MODE is one of 'gradio', 'cli', 'openai-api', 'a2a', or 'agui' and will determine the interface.
 
     Examples:
 
@@ -254,6 +263,8 @@ def main(ctx: click.Context, mode: str) -> None:
       mada openai-api --port 8000 config.json
 
       mada a2a --port 8000 config.json
+
+      mada agui --port 8765
     """
     mode = mode.lower()
 
@@ -268,6 +279,8 @@ def main(ctx: click.Context, mode: str) -> None:
         _run_openai_api_from_args(remaining)
     elif mode == "a2a":
         _run_a2a_from_args(remaining)
+    elif mode == "agui":
+        _run_agui_from_args(remaining)
     else:
         # Protected by click.Choice, here just in case
         raise click.ClickException(f"Unsupported mode: {mode}")

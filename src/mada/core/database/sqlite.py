@@ -67,6 +67,28 @@ class SQLiteChatDatabase(BaseChatDatabase):
                     FOREIGN KEY(session_id) REFERENCES sessions(session_id)
                 )
             """)
+            conn.execute("""
+                CREATE TABLE IF NOT EXISTS session_metadata (
+                    session_id TEXT PRIMARY KEY,
+                    owner_id TEXT NOT NULL,
+                    config_json TEXT NOT NULL,
+                    config_hash TEXT NOT NULL,
+                    config_dir TEXT NOT NULL,
+                    preset_id TEXT,
+                    title TEXT NOT NULL,
+                    created_at TIMESTAMP NOT NULL,
+                    last_updated TIMESTAMP NOT NULL
+                )
+            """)
+            conn.execute("""
+                CREATE INDEX IF NOT EXISTS idx_session_metadata_owner_updated
+                ON session_metadata(owner_id, last_updated)
+            """)
+            metadata_columns = {
+                row[1] for row in conn.execute("PRAGMA table_info(session_metadata)")
+            }
+            if "preset_id" not in metadata_columns:
+                conn.execute("ALTER TABLE session_metadata ADD COLUMN preset_id TEXT")
 
     def add_message(
         self, session_id: str, role: str, content: str, timestamp: datetime = None
@@ -172,6 +194,144 @@ class SQLiteChatDatabase(BaseChatDatabase):
             session_id (str): The ID of the session to delete.
         """
         with self._connect() as conn:
+            conn.execute(
+                "DELETE FROM session_metadata WHERE session_id = ?", (session_id,)
+            )
+            conn.execute("DELETE FROM messages WHERE session_id = ?", (session_id,))
+            conn.execute("DELETE FROM sessions WHERE session_id = ?", (session_id,))
+
+    @staticmethod
+    def _metadata_row(row) -> dict | None:
+        if row is None:
+            return None
+        return {
+            "session_id": row[0],
+            "owner_id": row[1],
+            "config_json": row[2],
+            "config_hash": row[3],
+            "config_dir": row[4],
+            "preset_id": row[5],
+            "title": row[6],
+            "created_at": row[7],
+            "last_updated": row[8],
+        }
+
+    def create_session_metadata(
+        self,
+        session_id: str,
+        owner_id: str,
+        config_json: str,
+        config_hash: str,
+        config_dir: str,
+        preset_id: str | None,
+        title: str,
+        timestamp: datetime = None,
+    ) -> None:
+        timestamp = timestamp or datetime.now()
+        with self._connect() as conn:
+            conn.execute(
+                "INSERT OR IGNORE INTO sessions (session_id, last_updated) VALUES (?, ?)",
+                (session_id, timestamp),
+            )
+            conn.execute(
+                """
+                INSERT INTO session_metadata (
+                    session_id, owner_id, config_json, config_hash,
+                    config_dir, preset_id, title, created_at, last_updated
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    session_id,
+                    owner_id,
+                    config_json,
+                    config_hash,
+                    config_dir,
+                    preset_id,
+                    title,
+                    timestamp,
+                    timestamp,
+                ),
+            )
+
+    def load_session_metadata(self, session_id: str) -> dict | None:
+        with self._connect() as conn:
+            row = conn.execute(
+                """
+                SELECT session_id, owner_id, config_json, config_hash,
+                       config_dir, preset_id, title, created_at, last_updated
+                FROM session_metadata WHERE session_id = ?
+                """,
+                (session_id,),
+            ).fetchone()
+        return self._metadata_row(row)
+
+    def list_session_metadata(self, owner_id: str) -> List[dict]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                """
+                SELECT session_id, owner_id, config_json, config_hash,
+                       config_dir, preset_id, title, created_at, last_updated
+                FROM session_metadata WHERE owner_id = ?
+                ORDER BY last_updated DESC
+                """,
+                (owner_id,),
+            ).fetchall()
+        return [self._metadata_row(row) for row in rows]
+
+    def list_sessions_without_metadata(self) -> List[Tuple[str, datetime]]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                """
+                SELECT s.session_id, s.last_updated
+                FROM sessions AS s
+                LEFT JOIN session_metadata AS m ON m.session_id = s.session_id
+                WHERE m.session_id IS NULL
+                ORDER BY s.last_updated DESC
+                """
+            ).fetchall()
+        return [
+            (session_id, datetime.fromisoformat(last_updated))
+            for session_id, last_updated in rows
+        ]
+
+    def touch_session_metadata(
+        self,
+        session_id: str,
+        owner_id: str,
+        timestamp: datetime = None,
+        title: str | None = None,
+    ) -> None:
+        timestamp = timestamp or datetime.now()
+        with self._connect() as conn:
+            if title is None:
+                conn.execute(
+                    """
+                    UPDATE session_metadata SET last_updated = ?
+                    WHERE session_id = ? AND owner_id = ?
+                    """,
+                    (timestamp, session_id, owner_id),
+                )
+            else:
+                conn.execute(
+                    """
+                    UPDATE session_metadata
+                    SET last_updated = ?,
+                        title = CASE WHEN title = 'New chat' THEN ? ELSE title END
+                    WHERE session_id = ? AND owner_id = ?
+                    """,
+                    (timestamp, title, session_id, owner_id),
+                )
+            conn.execute(
+                "UPDATE sessions SET last_updated = ? WHERE session_id = ?",
+                (timestamp, session_id),
+            )
+
+    def delete_session_metadata(self, session_id: str, owner_id: str) -> None:
+        with self._connect() as conn:
+            conn.execute(
+                "DELETE FROM session_metadata WHERE session_id = ? AND owner_id = ?",
+                (session_id, owner_id),
+            )
             conn.execute("DELETE FROM messages WHERE session_id = ?", (session_id,))
             conn.execute("DELETE FROM sessions WHERE session_id = ?", (session_id,))
 
@@ -190,6 +350,7 @@ class SQLiteChatDatabase(BaseChatDatabase):
         def _flush_db():
             LOG.info("Flushing the database...")
             with self._connect() as conn:
+                conn.execute("DELETE FROM session_metadata")
                 conn.execute("DELETE FROM messages")
                 conn.execute("DELETE FROM sessions")
             LOG.info("Database successfully flushed.")

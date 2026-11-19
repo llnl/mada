@@ -11,6 +11,7 @@ readme = "README.md"
 dependencies = [
     # Can't use basic `agent-framework` install since hyperlight breaks install on HPCs
     "a2a-sdk>=1.1.0",
+    "ag-ui-protocol>=0.1.19",
     "grpcio",
     "agent-framework-core>=1.0.1",
     "agent-framework-a2a",
@@ -99,6 +100,7 @@ mada-gradio = "mada.interfaces.gradio.main:main"
 mada-cli = "mada.interfaces.cli.main:main"
 mada-openai-api = "mada.interfaces.openai_api.main:main"
 mada-a2a = "mada.interfaces.a2a.main:main"
+mada-agui = "mada.interfaces.agui.main:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

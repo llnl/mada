@@ -225,6 +225,24 @@ mada openai-api configs/orchestrator_config.json
 
 The API will be available at `http://localhost:8000/v1` and can be connected directly from Open WebUI or any other OpenAI-compatible client.
 
+### Experimental AG-UI Workbench
+
+Start the MADA AG-UI backend from the repository root:
+
+```bash
+mada-agui --config-dir configs
+```
+
+Then start the experimental React client in another terminal:
+
+```bash
+cd ui/agui
+npm install
+npm run dev
+```
+
+Open the localhost URL printed by Vite. The workbench lets you edit a MADA config snapshot and start a dedicated agent session. See the [AG-UI workbench guide](docs/user_guide/usage/agui.md) for proxy identity setup and current limitations.
+
 ## Examples
 
 ### Basic Usage

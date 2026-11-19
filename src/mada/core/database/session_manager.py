@@ -152,6 +152,51 @@ class ChatSessionManager:
         """
         return self.chat_db.list_sessions()
 
+    def create_session_metadata(
+        self,
+        session_id: str,
+        owner_id: str,
+        config_json: str,
+        config_hash: str,
+        config_dir: str,
+        preset_id: str | None,
+        title: str,
+    ) -> None:
+        """Persist owner/config metadata for an AG-UI conversation."""
+        self.chat_db.create_session_metadata(
+            session_id=session_id,
+            owner_id=owner_id,
+            config_json=config_json,
+            config_hash=config_hash,
+            config_dir=config_dir,
+            preset_id=preset_id,
+            title=title,
+        )
+
+    def load_session_metadata(self, session_id: str) -> dict | None:
+        return self.chat_db.load_session_metadata(session_id)
+
+    def list_session_metadata(self, owner_id: str) -> List[dict]:
+        return self.chat_db.list_session_metadata(owner_id)
+
+    def list_sessions_without_metadata(self) -> List[Tuple[str, datetime]]:
+        return self.chat_db.list_sessions_without_metadata()
+
+    def touch_session_metadata(
+        self,
+        session_id: str,
+        owner_id: str,
+        title: str | None = None,
+    ) -> None:
+        self.chat_db.touch_session_metadata(
+            session_id=session_id,
+            owner_id=owner_id,
+            title=title,
+        )
+
+    def delete_session_metadata(self, session_id: str, owner_id: str) -> None:
+        self.chat_db.delete_session_metadata(session_id, owner_id)
+
     def delete_session(self, session_id: str = None):
         """
         Given a session ID, delete the session from the database.

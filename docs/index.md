@@ -241,7 +241,7 @@ Congratulations! You've officially configured MADA to run with two agents.
 
 ### Run MADA
 
-There are two run modes for MADA: ["gradio"](./user_guide/usage/index.md#gradio-mode-overview) and ["cli"](./user_guide/usage/index.md#cli-mode-overview). See [Using MADA](./user_guide/usage/index.md) for additional information. In this "Getting Started" example, we'll be running with Gradio.
+MADA offers Gradio and CLI run modes, an OpenAI-compatible API, and an [experimental AG-UI workbench](./user_guide/usage/agui.md). See [Using MADA](./user_guide/usage/index.md) for additional information. In this "Getting Started" example, we'll be running with Gradio.
 
 !!! warning
 

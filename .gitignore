@@ -10,3 +10,6 @@ livai_models.py
 **/.claude
 **/.codex
 .venv/
+ui/agui/node_modules/
+ui/agui/dist/
+*.tsbuildinfo

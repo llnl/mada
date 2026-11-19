@@ -18,6 +18,7 @@ nav:
       - CLI Mode: "user_guide/usage/cli.md"
       - Gradio Mode: "user_guide/usage/gradio.md"
       - OpenAI API Mode: "user_guide/usage/openai-api.md"
+      - Experimental AG-UI Workbench: "user_guide/usage/agui.md"
   - Developer Guide:
     - Developer Guide Overview: "developer_guide/index.md"
     - Codebase Architecture: "developer_guide/architecture.md"

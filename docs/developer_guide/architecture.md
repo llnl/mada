@@ -32,7 +32,7 @@ The source code for the MADA Orchestrator repository is designed with the goal o
 
 - **Core:** Implements the shared orchestrator runtime, mode-specific orchestration strategies, coordinator primitives, configuration, and persistence.
 - **Common:** Contains shared utilities and exception handling.
-- **Interfaces:** Provides CLI and Gradio interfaces for user interaction.
+- **Interfaces:** Provides CLI, Gradio, API, and experimental AG-UI interfaces for user interaction.
 - **Config:** Manages configuration files and models.
 - **Database:** Handles database interactions, including support for SQLite and PostgreSQL.
 
@@ -50,7 +50,8 @@ src/
     ├── common/                   # Shared utilities
     ├── interfaces/               # User interfaces
     │   ├── cli/                    # Command-line interface
-    │   └── gradio/                 # Web-based interface
+    │   ├── gradio/                 # Web-based interface
+    │   └── agui/                   # Experimental AG-UI service
 ```
 
 ## Orchestration Modes

@@ -141,3 +141,43 @@ class BaseChatDatabase(ABC):
             confirm (bool): If True, confirm that the user wants to flush the
                 database prior to deleting anything. Otherwise, don't ask.
         """
+
+    def create_session_metadata(
+        self,
+        session_id: str,
+        owner_id: str,
+        config_json: str,
+        config_hash: str,
+        config_dir: str,
+        preset_id: str | None,
+        title: str,
+        timestamp: datetime = None,
+    ) -> None:
+        """Save the immutable configuration and owner for a UI session."""
+        raise NotImplementedError
+
+    def load_session_metadata(self, session_id: str) -> dict | None:
+        """Load UI metadata for a session, if it was created by that UI."""
+        raise NotImplementedError
+
+    def list_session_metadata(self, owner_id: str) -> List[dict]:
+        """List UI sessions owned by the supplied identity."""
+        raise NotImplementedError
+
+    def list_sessions_without_metadata(self) -> List[Tuple[str, datetime]]:
+        """List legacy chat sessions which do not have UI metadata."""
+        raise NotImplementedError
+
+    def touch_session_metadata(
+        self,
+        session_id: str,
+        owner_id: str,
+        timestamp: datetime = None,
+        title: str | None = None,
+    ) -> None:
+        """Update the last-used timestamp and optional display title."""
+        raise NotImplementedError
+
+    def delete_session_metadata(self, session_id: str, owner_id: str) -> None:
+        """Delete UI metadata for a session owned by the supplied identity."""
+        raise NotImplementedError

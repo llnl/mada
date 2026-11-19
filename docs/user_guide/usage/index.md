@@ -2,11 +2,12 @@
 
 This page explains the different ways you can run MADA, and why these options exist.
 
-There are three ways to run MADA:
+MADA has three established run modes and an experimental AG-UI workbench:
 
 1. [Using Gradio](./gradio.md)
 2. [Using the CLI](./cli.md)
 3. [Using the OpenAI API](./openai-api.md)
+4. [Using the experimental AG-UI workbench](./agui.md)
 
 This page explains why those modes exist and gives an overview of each.
 
@@ -17,6 +18,7 @@ MADA supports three primary run modes: Gradio, CLI, and an OpenAI-compatible API
 - [Gradio Mode](#gradio-mode-overview): Provides a user-friendly web interface for chat-based interactions.
 - [CLI Mode](#cli-mode-overview): Offers a lightweight, text-based console for direct command-line communication.
 - [OpenAI API Mode](#openai-api-mode-overview): Exposes the configured agent team through `/v1` endpoints for tools like Open WebUI.
+- [Experimental AG-UI Workbench](#experimental-ag-ui-workbench): Provides a browser workbench for editing config snapshots and starting isolated agent sessions.
 
 This flexibility ensures MADA can be used in both graphical and headless environments, catering to a wide range of user preferences and deployment scenarios.
 
@@ -57,3 +59,9 @@ OpenAI API mode starts a FastAPI server that exposes `/v1/models` and `/v1/chat/
 - Clean fit for Open WebUI or other OpenAI-compatible clients
 
 For details, see [OpenAI API Mode](./openai-api.md).
+
+### Experimental AG-UI Workbench
+
+The AG-UI workbench lets you choose a common config, edit guided settings or the full JSON, validate it, and start an isolated chat. It uses Microsoft Agent Framework through MADA and exposes the MADA response stream through AG-UI.
+
+For details, see [Experimental AG-UI Workbench](./agui.md).
