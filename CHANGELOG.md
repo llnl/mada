@@ -10,11 +10,16 @@
 - OpenTelemetry-based observability
 - Ability to check version via `mada -v` or `mada --version`
 - Support for Hubcast & GitLab Tests
+- `openwebui` optional extra that installs Open WebUI (0.12.5) alongside MADA, with the Agent Framework pinned to the tested version
+- Open WebUI interface: `mada openwebui CONFIG_FILE` starts Open WebUI with MADA installed as a model, one MADA chat session per Open WebUI chat
+- Tool-call events (`mada.core.tool_events`): every agent reports its tool calls, arguments and results, including pictures and HTML pages, to interfaces that collect them. Open WebUI shows them as collapsible blocks with pictures and viewers in the chat; other interfaces are unchanged.
+- Open WebUI model choice: the model picker offers every chat model the provider lists (`<base_url>/models`), each running the same agents with that model. The MODELS valve narrows the list.
 
 ### Changed
 - OpenAI-compatible model configs and streamable MCP server configs now support a `verify` setting for TLS verification control.
 - MADA now depends on `httpx2` for its direct HTTP client usage, and A2A examples target `fastmcp>=4.0.0` for MCP 2 compatibility.
 - All tests now run on LLNL machines except tests running on Windows OS
+- Gradio is now an optional extra (`mada[gradio]`), because it can't be installed together with Open WebUI (they need different Pillow versions).
 
 ### Fixed
 - OpenAI-compatible HTTP clients and streamable MCP HTTP clients now honor configured `verify` values when resolving TLS verification.
@@ -22,6 +27,7 @@
 - Wrong task planning from multi-turn conversations
 - Tool call detection in nested Agent Framework event structures (including typed records)
 - Incomplete streaming when final result differs from accumulated chunks
+- Agent-as-tool replies streamed twice with OpenAI's Responses API, which ends each message by sending the whole text again
 - MCP server initialization now shims the legacy `InitializeResult.protocolVersion` attribute expected by current Agent Framework releases when running against MCP 2.x.
 
 ## 0.3.0 - 2026-09-09

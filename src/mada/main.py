@@ -13,16 +13,25 @@ import click
 
 from mada import __version__
 from mada.interfaces.cli.main import async_main as cli_async_main
-from mada.interfaces.gradio.main import gradio_entrypoint
 
 
 def _run_gradio_from_args(args: list[str]):
     """
     Run the Gradio mode for MADA.
 
+    Needs the optional ``gradio`` extra.
+
     Args:
         args: command line arguments.
     """
+    try:
+        from mada.interfaces.gradio.main import gradio_entrypoint
+    except ModuleNotFoundError as exc:
+        if exc.name != "gradio":
+            raise
+        raise click.ClickException(
+            "The Gradio interface needs the gradio extra: pip install 'mada[gradio]'"
+        ) from exc
 
     @click.command(
         context_settings={
@@ -226,6 +235,18 @@ def _run_a2a_from_args(args: list[str]):
     a2a_cmd.main(args=args, standalone_mode=False)
 
 
+def _run_openwebui_from_args(args: list[str]):
+    """
+    Run MADA in Open WebUI.
+
+    Args:
+        args: command line arguments.
+    """
+    from mada.interfaces.openwebui.main import main as openwebui_main
+
+    openwebui_main.main(args=args, standalone_mode=False)
+
+
 @click.command(
     context_settings={
         "help_option_names": ["-h", "--help"],
@@ -236,16 +257,21 @@ def _run_a2a_from_args(args: list[str]):
 @click.version_option(__version__, "-v", "--version")
 @click.argument(
     "mode",
-    type=click.Choice(["gradio", "cli", "openai-api", "a2a"], case_sensitive=False),
+    type=click.Choice(
+        ["openwebui", "gradio", "cli", "openai-api", "a2a"], case_sensitive=False
+    ),
 )
 @click.pass_context
 def main(ctx: click.Context, mode: str) -> None:
     """
     Run MADA.
 
-    MODE is one of 'gradio', 'cli', 'openai-api', or 'a2a' and will determine the interface.
+    MODE is one of 'openwebui', 'gradio', 'cli', 'openai-api', or 'a2a' and will determine
+    the interface.
 
     Examples:
+
+      mada openwebui --port 8080 config.json
 
       mada gradio -p 7860 -s config.json
 
@@ -260,7 +286,9 @@ def main(ctx: click.Context, mode: str) -> None:
     # Remaining args after MODE
     remaining = list(ctx.args)
 
-    if mode == "gradio":
+    if mode == "openwebui":
+        _run_openwebui_from_args(remaining)
+    elif mode == "gradio":
         _run_gradio_from_args(remaining)
     elif mode == "cli":
         _run_cli_from_args(remaining)

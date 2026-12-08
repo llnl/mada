@@ -1,5 +1,9 @@
 # Gradio Mode
 
+!!! note
+    Gradio mode needs the optional `gradio` extra: `pip install --pre -e .[gradio]`. It can't be
+    installed in the same environment as the `openwebui` extra.
+
 ## What is Gradio?
 
 Gradio is an open-source Python library that lets you quickly build and launch interactive web applications for machine learning models and other Python functions. In the context of MADA, Gradio provides a browser-based chat interface, allowing users to interact with agent groups visually and intuitively.

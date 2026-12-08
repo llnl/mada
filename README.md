@@ -70,6 +70,14 @@ source venv/bin/activate
 pip install --pre -e .
 ```
 
+The web interfaces are optional extras. Open WebUI and Gradio can't be installed in the same
+environment:
+
+```bash
+pip install --pre -e ".[openwebui]"   # Open WebUI
+pip install --pre -e ".[gradio]"      # Gradio
+```
+
 
 ## Prerequisites
 
@@ -182,6 +190,14 @@ mada-mcp-flux --config configs/development.json --port 8001 &
 **Important**: Update the MCP server URLs in your `mada_config.json` to point to the correct endpoints where your servers are running. The default configuration assumes servers are running locally on ports 8001-8005.
 
 ## Usage
+
+### Open WebUI Interface
+
+Needs the `openwebui` extra. Starts Open WebUI with MADA as its model:
+
+```bash
+mada openwebui configs/mada_config.json        # then open http://localhost:8080
+```
 
 ### CLI Interface
 

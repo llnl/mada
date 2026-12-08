@@ -18,6 +18,7 @@ from types import SimpleNamespace
 from typing import Callable
 from unittest.mock import ANY, AsyncMock, MagicMock, patch
 
+import click
 import pytest
 import httpx2
 from click.testing import CliRunner
@@ -45,12 +46,6 @@ from mada.interfaces.a2a.main import (
 from mada.interfaces.a2a.main import main as a2a_main
 from mada.interfaces.cli.main import MADACLIInterface, async_main
 from mada.interfaces.cli.main import main as cli_main
-from mada.interfaces.gradio.main import (
-    create_gradio_app,
-    gradio_entrypoint,
-    run_gradio,
-)
-from mada.interfaces.gradio.main import main as gradio_main
 from mada.interfaces.openai_api.main import (
     MADAOpenAIAPIService,
     create_openai_api_app,
@@ -67,6 +62,20 @@ from mada.main import (
     main,
 )
 from a2a.utils.constants import PROTOCOL_VERSION_1_0, VERSION_HEADER
+
+try:
+    from mada.interfaces.gradio.main import (
+        create_gradio_app,
+        gradio_entrypoint,
+        run_gradio,
+    )
+    from mada.interfaces.gradio.main import main as gradio_main
+
+    HAVE_GRADIO = True
+except ModuleNotFoundError:  # gradio is an optional extra
+    HAVE_GRADIO = False
+
+needs_gradio = pytest.mark.skipif(not HAVE_GRADIO, reason="needs the gradio extra")
 
 
 class DummyInterfaceConfig:
@@ -209,13 +218,14 @@ class TestMADAOrchestratorCmd:
                 assert result.exit_code == 0
                 mock_run_a2a.assert_called_once_with(["--port", "8000", "config.json"])
 
+    @needs_gradio
     class TestRunGradioFromArgs:
         def test_run_gradio_from_args_calls_entrypoint(self):
             """
             Test that the helper function `_run_gradio_from_args` calls the Gradio
             entry point with the correct arguments.
             """
-            with patch("mada.main.gradio_entrypoint") as mock_entry:
+            with patch("mada.interfaces.gradio.main.gradio_entrypoint") as mock_entry:
                 _run_gradio_from_args(["-p", "7860", "-s", "config.json"])
                 mock_entry.assert_called_once_with(7860, True, "config.json")
 
@@ -224,10 +234,21 @@ class TestMADAOrchestratorCmd:
             Test `_run_gradio_from_args` when optional flags are not provided.
             Ensures default values are used.
             """
-            with patch("mada.main.gradio_entrypoint") as mock_entry:
+            with patch("mada.interfaces.gradio.main.gradio_entrypoint") as mock_entry:
                 _run_gradio_from_args(["config.json"])
                 # port is None, share is False by default
                 mock_entry.assert_called_once_with(None, False, "config.json")
+
+    @pytest.mark.skipif(
+        HAVE_GRADIO, reason="checks the message shown when gradio is missing"
+    )
+    class TestRunGradioWithoutGradio:
+        def test_run_gradio_from_args_explains_missing_extra(self):
+            """
+            Without the gradio extra, `mada gradio` should say how to install it.
+            """
+            with pytest.raises(click.ClickException, match=r"mada\[gradio\]"):
+                _run_gradio_from_args(["config.json"])
 
     class TestRunCLIFromArgs:
         def test_run_cli_from_args_calls_async_main(self):
@@ -323,6 +344,7 @@ class TestMADAOrchestratorCmd:
 
 
 @pytest.mark.unit
+@needs_gradio
 class TestMADAGradioCmd:
     class TestGradioMain:
         def test_main_calls_gradio_entrypoint_with_args(self, runner):

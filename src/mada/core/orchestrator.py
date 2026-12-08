@@ -54,6 +54,7 @@ from mada.core.orchestration.stream_events import (
     tool_call_name,
 )
 from mada.core.tls import resolve_httpx_verify_value
+from mada.core.tool_events import with_tool_events
 
 try:
     BaseExceptionGroup
@@ -631,6 +632,7 @@ Guidelines:
         agent_kwargs = {}
         if planning_cfg:
             agent_kwargs.update(planning_cfg.extra)
+        agent_kwargs = with_tool_events(agent_kwargs, agent_name)
 
         planning_agent = self.model_client.as_agent(
             name=agent_name,

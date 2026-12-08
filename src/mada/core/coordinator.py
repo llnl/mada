@@ -22,6 +22,7 @@ from agent_framework import Agent, BaseChatClient
 
 from mada.core.config import AgentConfig, ModelConfig
 from mada.core.chat_clients import chat_client_factory
+from mada.core.tool_events import with_tool_events
 
 
 class MCPAgentManager:
@@ -90,6 +91,7 @@ class MCPAgentManager:
         agent_tools.extend(self.skill_tools)
         agent_kwargs = dict(agent_config.extra or {})
         agent_kwargs.update(kwargs)
+        agent_kwargs = with_tool_events(agent_kwargs, agent_config.agent_name)
 
         return self.model_client.as_agent(
             name=agent_config.agent_name,

@@ -132,3 +132,20 @@ Or separately:
     ```bash
     pip install -e .[docs]
     ```
+
+### Web Interfaces
+
+The web interfaces have their own extras. They can't be installed in the same environment, because
+Open WebUI and Gradio need different versions of Pillow.
+
+=== "Open WebUI"
+
+    ```bash
+    pip install --pre -e .[openwebui]
+    ```
+
+=== "Gradio"
+
+    ```bash
+    pip install --pre -e .[gradio]
+    ```

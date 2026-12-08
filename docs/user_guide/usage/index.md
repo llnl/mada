@@ -2,11 +2,12 @@
 
 This page explains the different ways you can run MADA, and why these options exist.
 
-There are three ways to run MADA:
+There are four ways to run MADA:
 
-1. [Using Gradio](./gradio.md)
+1. [Using Open WebUI](./openwebui.md)
 2. [Using the CLI](./cli.md)
-3. [Using the OpenAI API](./openai-api.md)
+3. [Using Gradio](./gradio.md)
+4. [Using the OpenAI API](./openai-api.md)
 
 This page explains why those modes exist and gives an overview of each.
 

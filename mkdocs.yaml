@@ -15,6 +15,7 @@ nav:
       - AWS Bedrock Model Configuration: "user_guide/models/bedrock.md"
     - Using MADA:
       - Using Overview: "user_guide/usage/index.md"
+      - Open WebUI Mode: "user_guide/usage/openwebui.md"
       - CLI Mode: "user_guide/usage/cli.md"
       - Gradio Mode: "user_guide/usage/gradio.md"
       - OpenAI API Mode: "user_guide/usage/openai-api.md"

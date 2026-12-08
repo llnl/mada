@@ -22,7 +22,6 @@ dependencies = [
     "agent-framework-openai",
     "agent-framework-orchestrations",
     "fastapi",
-    "gradio>=6.2.0",
     "httpx2",
     "openai",
     "prompt_toolkit",
@@ -84,6 +83,18 @@ a2a-examples = [
     "litellm",
 ]
 
+# Gradio web interface (can't be installed together with the openwebui extra)
+gradio = [
+    "gradio>=6.2.0",
+]
+
+# Open WebUI web interface. open-webui pins most of its dependencies exactly (including mcp), so the
+# Agent Framework is pinned to the version tested with it.
+openwebui = [
+    "open-webui==0.12.5",
+    "agent-framework-core~=1.24.0",
+]
+
 # OpenTelemetry export (opt-in; only needed if you set OTEL_EXPORTER_OTLP_ENDPOINT)
 telemetry = [
     "opentelemetry-sdk",
@@ -91,7 +102,7 @@ telemetry = [
 ]
 
 # All requirements
-all = ["mada[tests, docs, a2a-examples, telemetry]"]
+all = ["mada[tests, docs, a2a-examples, telemetry, gradio]"]
 
 [project.scripts]
 mada = "mada.main:main"
@@ -99,6 +110,7 @@ mada-gradio = "mada.interfaces.gradio.main:main"
 mada-cli = "mada.interfaces.cli.main:main"
 mada-openai-api = "mada.interfaces.openai_api.main:main"
 mada-a2a = "mada.interfaces.a2a.main:main"
+mada-openwebui = "mada.interfaces.openwebui.main:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

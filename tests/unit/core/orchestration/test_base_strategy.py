@@ -4,6 +4,7 @@
 from types import SimpleNamespace
 
 import pytest
+from agent_framework import AgentResponseUpdate, Content
 
 from mada.core.config import AgentConfig
 from mada.core.orchestration.agent_as_tool_strategy import (
@@ -126,3 +127,19 @@ async def test_isolated_agent_as_tool_turn_uses_persistence_session_history():
         {"role": "user", "content": "follow up"},
     ]
     assert calls["prompt"] == "rebuilt prompt"
+
+
+def test_new_text_skips_repeated_final_text():
+    # With OpenAI, the last chunk repeats the whole reply, marked "replace"; it must not be added again
+    def update(text, merge_mode="append"):
+        return AgentResponseUpdate(
+            contents=[Content.from_text(text=text, merge_mode=merge_mode)]
+        )
+
+    stream = [
+        update("The answer "),
+        update("is 42."),
+        update("The answer is 42.", "replace"),
+    ]
+    text = "".join(AgentAsToolOrchestrationStrategy._new_text(c) for c in stream)
+    assert text == "The answer is 42."

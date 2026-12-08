@@ -66,6 +66,22 @@ class AgentAsToolOrchestrationStrategy(BaseOrchestrationStrategy):
         ]
 
     @staticmethod
+    def _new_text(chunk: Any) -> str:
+        """
+        Text a stream chunk adds. OpenAI's Responses client ends each message with the whole
+        text again (merge mode "replace"); that repeats what was already streamed, so skip it.
+        """
+        contents = getattr(chunk, "contents", None)
+        if not contents:
+            return getattr(chunk, "text", "") or ""
+        return "".join(
+            content.text or ""
+            for content in contents
+            if content.type == "text"
+            and getattr(content, "merge_mode", None) != "replace"
+        )
+
+    @staticmethod
     def _tool_call_notices_from_chunk(chunk: Any, tool_calls: List[Any]) -> List[str]:
         """
         Return tool-call notices for first appearances of tool calls in a chunk.
@@ -111,9 +127,9 @@ class AgentAsToolOrchestrationStrategy(BaseOrchestrationStrategy):
         tool_calls = []
         stream = orchestrator.planning_agent.run(prompt, session=session, stream=True)
         async for chunk in stream:
-            if chunk.text:
+            if text := self._new_text(chunk):
                 response_started = True
-                yield chunk.text
+                yield text
                 continue
 
             if not include_tool_notices:
@@ -242,10 +258,10 @@ class AgentAsToolOrchestrationStrategy(BaseOrchestrationStrategy):
                 prompt, session=run_session, stream=True
             )
             async for chunk in stream:
-                if chunk.text:
+                if text := self._new_text(chunk):
                     response_started = True
-                    aggregated_assistant_reply += chunk.text
-                    yield chunk.text
+                    aggregated_assistant_reply += text
+                    yield text
                     continue
 
                 for notice in self._tool_call_notices_from_chunk(chunk, tool_calls):
